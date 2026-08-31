@@ -12,6 +12,9 @@ ruoyi:
   addressEnabled: false
   # 验证码类型 math 数字计算 char 字符验证
   captchaType: math
+  # 数据库类型：mysql 或 dm；默认使用 MySQL
+  database:
+    type: mysql
 
 # 开发环境配置
 server:
@@ -112,7 +115,7 @@ mybatis:
 
 # PageHelper分页插件
 pagehelper:
-  helperDialect: mysql
+  helperDialect: ${ruoyi.database.type:mysql}
   supportMethodsArguments: true
   params: count=countSql
 

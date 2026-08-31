@@ -1,0 +1,18 @@
+# 达梦数据库覆盖配置。
+# 启动示例：--spring.profiles.active=druid,dameng
+ruoyi:
+  database:
+    type: dm
+
+spring:
+  datasource:
+    driverClassName: dm.jdbc.driver.DmDriver
+    druid:
+      master:
+        url: jdbc:dm://${DM_HOST:localhost}:${DM_PORT:5236}?schema=${DM_SCHEMA:RUOYI}
+        username: ${DM_USERNAME:RUOYI}
+        password: ${DM_PASSWORD:password}
+      # Druid WallFilter 没有达梦专用规则，达梦环境先关闭，SQL 安全由参数化查询保障
+      filter:
+        wall:
+          enabled: false

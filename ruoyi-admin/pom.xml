@@ -36,6 +36,12 @@
             <artifactId>mysql-connector-j</artifactId>
         </dependency>
 
+        <!-- 达梦数据库驱动及双数据库方言适配 -->
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>ruoyi-database-dameng</artifactId>
+        </dependency>
+
         <!-- 核心模块-->
         <dependency>
             <groupId>com.ruoyi</groupId>
