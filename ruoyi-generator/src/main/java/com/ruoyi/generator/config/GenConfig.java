@@ -30,6 +30,9 @@ public class GenConfig
     /** 是否允许生成文件覆盖到本地（自定义路径） */
     public static boolean allowOverwrite;
 
+    /** 当前数据库类型 */
+    public static String databaseType;
+
     public static String getAuthor()
     {
         return author;
@@ -83,5 +86,16 @@ public class GenConfig
     public void setAllowOverwrite(boolean allowOverwrite)
     {
         GenConfig.allowOverwrite = allowOverwrite;
+    }
+
+    public static String getDatabaseType()
+    {
+        return databaseType;
+    }
+
+    @Value("${ruoyi.database.type:mysql}")
+    public void setDatabaseType(String databaseType)
+    {
+        GenConfig.databaseType = databaseType;
     }
 }

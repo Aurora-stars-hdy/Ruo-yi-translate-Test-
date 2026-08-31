@@ -12,9 +12,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <!-- 新增已读记录 -->
-    <insert id="insertNoticeRead" parameterType="SysNoticeRead">
+    <insert id="insertNoticeRead" parameterType="SysNoticeRead" databaseId="mysql">
         insert ignore into sys_notice_read (notice_id, user_id, read_time)
         values (#{noticeId}, #{userId}, sysdate())
+    </insert>
+
+    <insert id="insertNoticeRead" parameterType="SysNoticeRead" databaseId="dm">
+        merge into sys_notice_read target
+        using (select #{noticeId} notice_id, #{userId} user_id, sysdate read_time from dual) source
+        on (target.notice_id = source.notice_id and target.user_id = source.user_id)
+        when not matched then
+        insert (notice_id, user_id, read_time)
+        values (source.notice_id, source.user_id, source.read_time)
     </insert>
 
     <!-- 查询未读数量：正常状态公告 减去 当前用户已读数 -->
@@ -29,7 +38,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
 
     <!-- 查询带已读状态的公告列表（直接在SQL中限制条数） -->
-    <select id="selectNoticeListWithReadStatus" resultType="SysNotice">
+    <select id="selectNoticeListWithReadStatus" resultType="SysNotice" databaseId="mysql">
         select
             n.notice_id    as noticeId,
             n.notice_title as noticeTitle,
@@ -37,7 +46,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             n.status,
             n.create_by    as createBy,
             n.create_time  as createTime,
-            case when r.notice_id is not null then true else false end as isRead
+            case when r.notice_id is not null then 1 else 0 end as isRead
         from sys_notice n
         left join sys_notice_read r
             on r.notice_id = n.notice_id and r.user_id = #{userId}
@@ -46,13 +55,43 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         limit #{limit}
     </select>
 
+    <select id="selectNoticeListWithReadStatus" resultType="SysNotice" databaseId="dm">
+        select
+            n.notice_id    as noticeId,
+            n.notice_title as noticeTitle,
+            n.notice_type  as noticeType,
+            n.status,
+            n.create_by    as createBy,
+            n.create_time  as createTime,
+            case when r.notice_id is not null then 1 else 0 end as isRead
+        from sys_notice n
+        left join sys_notice_read r
+            on r.notice_id = n.notice_id and r.user_id = #{userId}
+        where n.status = '0'
+        order by n.notice_id desc
+        fetch first #{limit} rows only
+    </select>
+
     <!-- 批量标记已读 -->
-    <insert id="insertNoticeReadBatch">
+    <insert id="insertNoticeReadBatch" databaseId="mysql">
         insert ignore into sys_notice_read (notice_id, user_id, read_time)
         values
         <foreach collection="noticeIds" item="noticeId" separator=",">
             (#{noticeId}, #{userId}, sysdate())
         </foreach>
+    </insert>
+
+    <insert id="insertNoticeReadBatch" databaseId="dm">
+        merge into sys_notice_read target
+        using (
+            <foreach collection="noticeIds" item="noticeId" separator=" union all ">
+                select #{noticeId} notice_id, #{userId} user_id, sysdate read_time from dual
+            </foreach>
+        ) source
+        on (target.notice_id = source.notice_id and target.user_id = source.user_id)
+        when not matched then
+        insert (notice_id, user_id, read_time)
+        values (source.notice_id, source.user_id, source.read_time)
     </insert>
 
     <!-- 删除公告时清理已读记录 -->

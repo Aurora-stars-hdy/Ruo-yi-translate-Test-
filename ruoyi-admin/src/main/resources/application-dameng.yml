@@ -9,6 +9,7 @@ spring:
     driverClassName: dm.jdbc.driver.DmDriver
     druid:
       master:
+        driverClassName: dm.jdbc.driver.DmDriver
         url: jdbc:dm://${DM_HOST:localhost}:${DM_PORT:5236}?schema=${DM_SCHEMA:RUOYI}
         username: ${DM_USERNAME:RUOYI}
         password: ${DM_PASSWORD:password}
@@ -16,3 +17,8 @@ spring:
       filter:
         wall:
           enabled: false
+
+  # 启用 Quartz JDBC 持久化时使用 Oracle 兼容委托；默认 RAMJobStore 不受影响
+  quartz:
+    properties:
+      org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.oracle.OracleDelegate
