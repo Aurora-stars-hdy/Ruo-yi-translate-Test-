@@ -17,7 +17,8 @@ services:
       - "127.0.0.1:3306:3306"
     volumes:
       - ../data/mysql:/var/lib/mysql
-      - ../sql:/docker-entrypoint-initdb.d:ro
+      # SQL 初始化脚本已屏蔽：部署直连达梦，无需自动建表；需要时取消注释
+      # - ../sql:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 5s

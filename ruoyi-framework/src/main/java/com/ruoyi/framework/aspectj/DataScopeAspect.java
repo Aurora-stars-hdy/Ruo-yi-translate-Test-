@@ -27,7 +27,7 @@ import com.ruoyi.framework.security.context.PermissionContextHolder;
 @Component
 public class DataScopeAspect
 {
-    @Value("${ruoyi.database.type:mysql}")
+    @Value("${ruoyi.database.type:dm}")
     private String databaseType;
 
     /**

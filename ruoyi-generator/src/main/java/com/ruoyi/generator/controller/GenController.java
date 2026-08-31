@@ -53,7 +53,7 @@ public class GenController extends BaseController
     @Autowired
     private IGenTableColumnService genTableColumnService;
 
-    @Value("${ruoyi.database.type:mysql}")
+    @Value("${ruoyi.database.type:dm}")
     private String databaseType;
 
     /**

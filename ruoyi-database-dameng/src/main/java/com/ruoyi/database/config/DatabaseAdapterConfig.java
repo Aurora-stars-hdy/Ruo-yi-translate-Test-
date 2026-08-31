@@ -17,7 +17,7 @@ public class DatabaseAdapterConfig
 {
     @Bean
     public DatabaseIdProvider databaseIdProvider(
-            @Value("${ruoyi.database.type:mysql}") String configuredDatabaseType)
+            @Value("${ruoyi.database.type:dm}") String configuredDatabaseType)
     {
         return new RuoYiDatabaseIdProvider(configuredDatabaseType);
     }

@@ -93,7 +93,7 @@ public class GenConfig
         return databaseType;
     }
 
-    @Value("${ruoyi.database.type:mysql}")
+    @Value("${ruoyi.database.type:dm}")
     public void setDatabaseType(String databaseType)
     {
         GenConfig.databaseType = databaseType;
