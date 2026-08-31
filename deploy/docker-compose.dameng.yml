@@ -1,0 +1,57 @@
+# 与 docker-compose.yml 叠加使用：
+# docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.dameng.yml up -d dameng backend-dameng
+services:
+  dameng:
+    image: dm8_single:dm8_20241022_rev244896_x86_rh6_64
+    pull_policy: never
+    container_name: ruoyi-dameng
+    restart: unless-stopped
+    environment:
+      SYSDBA_PWD: ${DM_SYSDBA_PASSWORD:-RuoYiDm2026!}
+      PAGE_SIZE: 32
+      CASE_SENSITIVE: 0
+      UNICODE_FLAG: 1
+      EXTENT_SIZE: 32
+      BLANK_PAD_MODE: 1
+      LOG_SIZE: 1024
+      INSTANCE_NAME: RUOYIDM
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:5236:5236"
+    volumes:
+      - ../data/dameng:/opt/dmdbms/data
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 3 bash -c '</dev/tcp/127.0.0.1/5236'"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 60s
+
+  backend-dameng:
+    image: eclipse-temurin:21-jre-alpine
+    container_name: ruoyi-backend-dameng
+    restart: unless-stopped
+    working_dir: /app
+    command: ["java", "-jar", "/app/ruoyi-admin.jar"]
+    environment:
+      SPRING_PROFILES_ACTIVE: druid,dameng
+      DM_HOST: dameng
+      DM_PORT: 5236
+      DM_SCHEMA: RUOYI
+      DM_USERNAME: RUOYI
+      DM_PASSWORD: ${DM_APP_PASSWORD:-RuoYiApp2026!}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      RUOYI_PROFILE: /app/uploadPath
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:8083:8080"
+    volumes:
+      - ../ruoyi-admin/target/ruoyi-admin.jar:/app/ruoyi-admin.jar:ro
+      - ../data/upload-dameng:/app/uploadPath
+      - ../logs/backend-dameng:/app/logs
+    depends_on:
+      dameng:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
