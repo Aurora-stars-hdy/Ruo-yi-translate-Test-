@@ -17,8 +17,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="remark"         column="remark"          />
     </resultMap>
     
-    <sql id="selectNoticeVo">
+    <sql id="selectNoticeVo" databaseId="mysql">
         select notice_id, notice_title, notice_type, cast(notice_content as char) as notice_content, status, create_by, create_time, update_by, update_time, remark 
+		from sys_notice
+    </sql>
+
+    <sql id="selectNoticeVo" databaseId="dm">
+        select notice_id, notice_title, notice_type, notice_content, status, create_by, create_time, update_by, update_time, remark 
 		from sys_notice
     </sql>
     
