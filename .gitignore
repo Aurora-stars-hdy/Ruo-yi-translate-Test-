@@ -42,6 +42,10 @@ nbdist/
 *.xml.versionsBackup
 *.swp
 
+# Local Docker runtime data
+data/
+logs/
+
 !*/build/*.java
 !*/build/*.html
 !*/build/*.xml
